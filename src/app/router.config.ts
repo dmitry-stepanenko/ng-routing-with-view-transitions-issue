@@ -1,5 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, inject, TemplateRef, viewChild } from '@angular/core';
+import { Component, inject, Injectable } from '@angular/core';
 import {
   provideRouter,
   Router,
@@ -9,25 +9,19 @@ import {
 } from '@angular/router';
 
 @Component({
-  selector: 'app-route2',
-  template: `THIS IS ROUTE 2 <br /><br /><br />
-    <button routerLink="/route1">go to route1</button>
-    <button (click)="mock()">mock</button>
-    <ng-template #testTpl>I AM A TEST TEMPLATE </ng-template> `,
-  imports: [RouterLink],
+  template: 'dialog content',
+  selector: 'app-dialog-content',
 })
-class Route2Component {
-  readonly tpl = viewChild.required<TemplateRef<unknown>>('testTpl');
+export class DialogContentComponent {}
+
+@Injectable({ providedIn: 'root' })
+export class MyService {
   private _dialogService = inject(Dialog);
   private readonly _router = inject(Router);
-
-  async mock() {
+  async handleNavigation() {
     await this._router.navigate(['/route1']);
-    this._open1();
-  }
-
-  private _open1() {
-    const d = this._dialogService.open(this.tpl());
+    console.log('OPEN DIALOG');
+    const d = this._dialogService.open(DialogContentComponent);
     setTimeout(() => {
       d.close();
     }, 2000);
@@ -35,13 +29,22 @@ class Route2Component {
 }
 
 @Component({
+  selector: 'app-route2',
+  template: `THIS IS ROUTE 2 <br /><br /><br />
+    <button routerLink="/route1">go to route1</button>
+    <button (click)="s.handleNavigation()">Navigate with dialog</button>`,
+  imports: [RouterLink],
+})
+class Route2Component {
+  readonly s = inject(MyService);
+}
+
+@Component({
   selector: 'app-route1',
   template: `THIS IS ROUTE 1 <br /><br /><br />
     <button routerLink="/route2">go to route2</button>
 
-    <div style="height: 100vh; width: 100px; background: lightsteelblue">
-      very long div
-    </div> `,
+    <div style="height: 100vh; width: 100px; background: lightsteelblue">very long div</div> `,
   imports: [RouterLink],
 })
 class Route1Component {}
